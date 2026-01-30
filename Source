@@ -1,0 +1,52 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local function getEquippedTool()
+	local character = player.Character
+	if not character then return nil end
+	
+	-- Check for tool in character (equipped)
+	for _, child in character:GetChildren() do
+		if child:IsA("Tool") then
+			return child
+		end
+	end
+	
+	return nil
+end
+
+local function logGearName()
+	local tool = getEquippedTool()
+	if tool then
+		print("Currently holding: " .. tool.Name)
+	else
+		print("No gear/tool equipped")
+	end
+end
+
+-- Check when character loads
+player.CharacterAdded:Connect(function(character)
+	-- Wait a bit for tools to load
+	task.wait(1)
+	logGearName()
+end)
+
+-- Check when player unequips/equips tools
+player.Backpack.ChildAdded:Connect(function(child)
+	if child:IsA("Tool") then
+		task.wait(0.5) -- Small delay to ensure tool is fully equipped
+		logGearName()
+	end
+end)
+
+player.Backpack.ChildRemoved:Connect(function(child)
+	if child:IsA("Tool") then
+		task.wait(0.5) -- Small delay to ensure tool is fully unequipped
+		logGearName()
+	end
+end)
+
+-- Initial check if character already exists
+if player.Character then
+	logGearName()
+end
